@@ -24,6 +24,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import softm.hannun.review.HannunInAppReviewManager
 import softm.hannun.update.HannunInAppUpdateManager
 
 class MainActivity : ComponentActivity() {
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
     private var firstLoadStartedAt = 0L
     private lateinit var ads: CommonNativeAds
     private lateinit var appUpdater: HannunInAppUpdateManager
+    private lateinit var appReviewer: HannunInAppReviewManager
     private var pendingGeoOrigin: String? = null
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
 
@@ -54,6 +56,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         appUpdater = HannunInAppUpdateManager(this, null)
+        appReviewer = HannunInAppReviewManager(this)
         setContentView(R.layout.activity_main)
 
         webView = findViewById(R.id.webView)
@@ -228,11 +231,13 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         appUpdater.onResume()
+        appReviewer.onResume()
         if (::ads.isInitialized) ads.onResume()
     }
 
     override fun onPause() {
         if (::ads.isInitialized) ads.onPause()
+        appReviewer.onPause()
         appUpdater.onPause()
         super.onPause()
     }
@@ -243,6 +248,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        appReviewer.destroy()
         appUpdater.destroy()
         if (::ads.isInitialized) ads.destroy()
         webView.destroy()
